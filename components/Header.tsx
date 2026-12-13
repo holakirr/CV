@@ -1,16 +1,16 @@
 "use client";
 
 import { useTranslate } from "@tolgee/react";
-
 import type { Cv, Locale } from "#/lib/cv";
 import { formatPhone, pluralCategory, splitName } from "#/lib/cv-view";
+import { labels, type Role, rolePath, roles } from "#/lib/roles";
 import { DownloadCVBtn, LocaleSwitcher, Photo } from "#/ui";
 
 /**
  * The orange plane: everything a recruiter needs in the first twenty seconds.
  * On paper the plane goes white and only the 8px bar above it stays orange.
  */
-export const Header = ({ cv, locale }: { cv: Cv; locale: Locale }) => {
+export const Header = ({ cv, locale, focusRole }: { cv: Cv; locale: Locale; focusRole: Role }) => {
 	const { t } = useTranslate();
 	const [firstName, lastName] = splitName(cv.name);
 	const years = t(`profile.years.${pluralCategory(cv.yearsOfExperience, locale)}`, {
@@ -30,12 +30,27 @@ export const Header = ({ cv, locale }: { cv: Cv; locale: Locale }) => {
 					<span className="hidden text-sm font-bold lg:block">{years}</span>
 
 					<div className="flex w-full items-center justify-between gap-2 lg:w-auto lg:justify-end">
-						<LocaleSwitcher locale={locale} />
+						<LocaleSwitcher focusRole={focusRole} locale={locale} />
 
-						<DownloadCVBtn locale={locale} />
+						<DownloadCVBtn focusRole={focusRole} locale={locale} />
 					</div>
 				</div>
 
+				<nav
+					aria-label={locale === "ru" ? "Версия резюме" : "CV focus"}
+					className="mt-5 flex flex-wrap gap-1 text-[13px] font-bold print:hidden"
+				>
+					{roles.map((item) => (
+						<a
+							key={item}
+							href={rolePath(locale, item)}
+							aria-current={item === focusRole ? "page" : undefined}
+							className="rounded-md px-2 py-2 text-orange-950 hover:text-orange-950 aria-[current=page]:bg-orange-950 aria-[current=page]:text-white"
+						>
+							{labels[item]}
+						</a>
+					))}
+				</nav>
 				<div className="mt-6 grid grid-cols-[minmax(0,1fr)_96px] items-end gap-4 lg:mt-9 lg:block print:mt-0 print:block">
 					<h1 className="text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] lg:text-[80px] lg:leading-none print:text-[40px] print:leading-none print:tracking-[-0.03em]">
 						<span className="block lg:inline print:inline">{firstName}</span>{" "}

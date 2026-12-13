@@ -47,13 +47,14 @@ CV_API_URL=http://localhost:3000/graphql npm run dev
 
 ## Файл для скачивания
 
-Кнопка «Скачать» отдаёт `public/KirillPetunin-frontend-CV-<locale>.pdf`. Эти
+Кнопка «Скачать» отдаёт `public/KirillPetunin-<role>-CV-<locale>.pdf`. Профили frontend (корень языка), fullstack, backend и lead задаются в `lib/roles.ts` поверх общего снимка. Эти
 файлы **генерируются из собранного сайта** его же печатными стилями — руками их
 не правят:
 
 ```bash
 npm run build
 npm run cv:pdf
+npm run build  # включить новые PDF в статический экспорт
 ```
 
 Раньше PDF делали отдельно, и он разъехался с сайтом: в файле последняя работа

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders public/KirillPetunin-frontend-CV-<locale>.pdf from the built site,
+// Renders public/KirillPetunin-<role>-CV-<locale>.pdf from the built site,
 // using the page's own print stylesheet (A4, no margins, controls hidden).
 //
 // The downloadable copy used to be made by hand, so it drifted: the file in
@@ -74,10 +74,12 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 
 const { port } = server.address();
 
-const print = (locale) =>
+const print = (locale, role) =>
 	new Promise((done, fail) => {
-		const target = join(ROOT, "public", `KirillPetunin-frontend-CV-${locale}.pdf`);
+		const target = join(ROOT, "public", `KirillPetunin-${role}-CV-${locale}.pdf`);
 
+		const route = role === "frontend" ? locale : `${locale}/${role}`;
+		if (!resolveFile(`/${route}`)) throw new Error(`Missing built page: ${route}`);
 		const chrome = spawn(CHROME, [
 			"--headless=new",
 			"--disable-gpu",
@@ -86,7 +88,7 @@ const print = (locale) =>
 			"--run-all-compositor-stages-before-draw",
 			"--no-pdf-header-footer",
 			`--print-to-pdf=${target}`,
-			`http://127.0.0.1:${port}/${locale}`,
+			`http://127.0.0.1:${port}/${route}`,
 		]);
 
 		chrome.on("error", fail);
@@ -97,10 +99,12 @@ const print = (locale) =>
 
 try {
 	for (const locale of LOCALES) {
-		const file = await print(locale);
-		const { size } = statSync(file);
+		for (const role of ["frontend", "fullstack", "backend", "lead"]) {
+			const file = await print(locale, role);
+			const { size } = statSync(file);
 
-		console.log(`  ${locale}: ${(size / 1024).toFixed(0)} KB → ${file.replace(`${ROOT}/`, "")}`);
+			console.log(`  ${locale}: ${(size / 1024).toFixed(0)} KB → ${file.replace(`${ROOT}/`, "")}`);
+		}
 	}
 } finally {
 	server.close();
