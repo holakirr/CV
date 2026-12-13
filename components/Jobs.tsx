@@ -43,7 +43,8 @@ const CurrentPill = ({ label }: { label: string }) => (
 /** A recent job: the orange-tinted card with a date column on desktop and paper. */
 const ProminentEntry = ({ entry, locale }: { entry: Experience; locale: Locale }) => {
 	const { t } = useTranslate();
-	const duration = useDuration(locale)(entry);
+	const formatDuration = useDuration(locale);
+	const duration = entry.isCurrent ? null : formatDuration(entry);
 	const start = formatMonth(entry.startDate, locale);
 	const end =
 		entry.isCurrent || !entry.endDate ? t("jobs.current") : formatMonth(entry.endDate, locale);
@@ -71,9 +72,11 @@ const ProminentEntry = ({ entry, locale }: { entry: Experience; locale: Locale }
 				<span className="text-base font-extrabold text-orange-800 print:text-[12px] print:text-gray-900">
 					{end}
 				</span>
-				<span className="mt-1 text-[13px] font-medium text-gray-500 print:mt-0.5 print:text-[11px] print:text-gray-600">
-					{duration}
-				</span>
+				{duration && (
+					<span className="mt-1 text-[13px] font-medium text-gray-500 print:mt-0.5 print:text-[11px] print:text-gray-600">
+						{duration}
+					</span>
+				)}
 			</div>
 
 			<div className="min-w-0">
@@ -83,7 +86,12 @@ const ProminentEntry = ({ entry, locale }: { entry: Experience; locale: Locale }
 					</h3>
 					<p className="mt-0.5 text-sm font-bold text-gray-700 lg:text-base print:mt-0 print:text-[12px]">
 						{entry.position}
-						<span className="font-medium text-gray-500 lg:hidden print:hidden"> · {duration}</span>
+						{duration && (
+							<span className="font-medium text-gray-500 lg:hidden print:hidden">
+								{" "}
+								· {duration}
+							</span>
+						)}
 					</p>
 				</div>
 

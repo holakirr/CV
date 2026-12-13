@@ -4,6 +4,7 @@ import { useTranslate } from "@tolgee/react";
 
 import { Bio, Certifications, Contacts, Header, Jobs, Languages, Pets, Skills } from "#/components";
 import type { Cv, Locale } from "#/lib/cv";
+import type { Role } from "#/lib/roles";
 
 /**
  * Section titles come from Tolgee, which resolves the language through the
@@ -12,14 +13,14 @@ import type { Cv, Locale } from "#/lib/cv";
  * language the layout switches, and render order does not promise the page
  * observes the switch.
  */
-export const CvView = ({ cv, locale }: { cv: Cv; locale: Locale }) => {
+export const CvView = ({ cv, locale, focusRole }: { cv: Cv; locale: Locale; focusRole: Role }) => {
 	const { t } = useTranslate();
 
 	return (
 		<main className="mx-auto w-full max-w-[1440px] bg-white pb-12 lg:my-8 lg:shadow-[0_4px_32px_rgba(0,0,0,0.12)] print:my-0 print:max-w-none print:pb-0 print:shadow-none">
 			<div aria-hidden className="hidden h-2 bg-orange-500 print:block" />
 
-			<Header cv={cv} locale={locale} />
+			<Header focusRole={focusRole} cv={cv} locale={locale} />
 
 			<Bio title={t("profile.title")} description={cv.description} />
 
